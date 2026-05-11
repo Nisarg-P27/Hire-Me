@@ -1,12 +1,28 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, inject, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
-import { ReactiveFormsModule, FormBuilder, FormGroup, FormArray, Validators, FormsModule } from '@angular/forms';
+import {
+  Component,
+  EventEmitter,
+  inject,
+  Input,
+  OnChanges,
+  Output,
+  SimpleChanges,
+} from '@angular/core';
+import {
+  ReactiveFormsModule,
+  FormBuilder,
+  FormGroup,
+  FormArray,
+  Validators,
+  FormsModule,
+} from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { CandidateProfile, Experience, Education } from '../../models/candidate_profile';
+import { UpdateCandidateProfileRequest } from '../../models/update-profile-request';
 
 @Component({
   selector: 'app-candidate-profile-form',
@@ -21,7 +37,6 @@ import { CandidateProfile, Experience, Education } from '../../models/candidate_
     MatButtonModule,
     MatIconModule,
     MatCardModule,
-    
   ],
 })
 export class CandidateProfileForm implements OnChanges {
@@ -30,16 +45,16 @@ export class CandidateProfileForm implements OnChanges {
   @Input({ required: true }) profile!: CandidateProfile;
   @Input({ required: true }) candidateId!: string;
 
-  @Output() save = new EventEmitter<CandidateProfile>();
+  @Output() save = new EventEmitter<{
+    request: UpdateCandidateProfileRequest;
+    resumeFile: File | null;
+  }>();
   @Output() cancel = new EventEmitter<void>();
+
+  selectedResumeFile: File | null = null;
 
   form: FormGroup = this.fb.group({
     phone: [''],
-    resume: this.fb.group({
-      fileName: [''],
-      fileSize: [0],
-      fileType: [''],
-    }),
     experiences: this.fb.array([]),
     educations: this.fb.array([]),
     skills: [''],
@@ -64,30 +79,27 @@ export class CandidateProfileForm implements OnChanges {
 
   // ---------- Initialization ----------
 
-  private initializeForm(): void {
-    const cloned = structuredClone(this.profile);
-    console.log(this.experiences)
-    this.form.patchValue({
-      phone: cloned.phone,
-      resume: cloned.resume ?? {
-        fileName: '',
-        fileSize: 0,
-        fileType: '',
-      },
-      skills: cloned.skills.join(', '),
-      hobbies: cloned.hobbies.join(', '),
-    });
+ private initializeForm(): void {
+  const profile = this.profile;
 
-    this.experiences.clear();
-    cloned.experiences.forEach((exp) =>
-      this.experiences.push(this.createExperienceGroup(exp))
-    );
+  this.selectedResumeFile = null;
 
-    this.educations.clear();
-    cloned.educations.forEach((edu) =>
-      this.educations.push(this.createEducationGroup(edu))
-    );
-  }
+  this.form.patchValue({
+    phone: profile.phone,
+    skills: profile.skills.join(', '),
+    hobbies: profile.hobbies.join(', '),
+  });
+
+  this.experiences.clear();
+  profile.experiences.forEach((exp) =>
+    this.experiences.push(this.createExperienceGroup(exp))
+  );
+
+  this.educations.clear();
+  profile.educations.forEach((edu) =>
+    this.educations.push(this.createEducationGroup(edu))
+  );
+}
 
   // ---------- Create Groups ----------
 
@@ -139,13 +151,9 @@ export class CandidateProfileForm implements OnChanges {
 
     const file = input.files[0];
 
-    this.form.patchValue({
-      resume: {
-        fileName: file.name,
-        fileSize: file.size,
-        fileType: file.type,
-      },
-    });
+    this.selectedResumeFile = file;
+
+    // this.resumeSelected.emit(file);
   }
 
   // ---------- Save ----------
@@ -153,11 +161,8 @@ export class CandidateProfileForm implements OnChanges {
   onSave(): void {
     const raw = this.form.getRawValue();
 
-    const result: CandidateProfile = {
-      candidateId: this.candidateId,
-      email: this.profile.email,
+    const result: UpdateCandidateProfileRequest = {
       phone: raw.phone,
-      resume: raw.resume.fileName ? raw.resume : null,
       experiences: raw.experiences,
       educations: raw.educations,
       skills: raw.skills
@@ -170,7 +175,10 @@ export class CandidateProfileForm implements OnChanges {
         .filter((h: string) => h),
     };
 
-    this.save.emit(result);
+    this.save.emit({
+      request: result,
+      resumeFile: this.selectedResumeFile
+    });
   }
 
   onCancel(): void {

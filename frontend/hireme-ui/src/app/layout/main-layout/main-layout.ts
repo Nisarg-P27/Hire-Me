@@ -14,15 +14,14 @@ import { Footer } from '../footer/footer';
     RouterOutlet,
     MatSidenavModule,
     Header,
-    Sidebar,
-    Footer
+    Sidebar
   ],
   templateUrl: './main-layout.html',
   styleUrls: ['./main-layout.scss']
 })
 export class MainLayout {
 
-  isSidebarOpen = false;
+  isSidebarOpen = true;
 
   toggleSidebar() {
     this.isSidebarOpen = !this.isSidebarOpen;

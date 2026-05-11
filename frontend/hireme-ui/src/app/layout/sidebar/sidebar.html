@@ -1,16 +1,26 @@
-<mat-nav-list>
+<nav class="sidebar">
 
-  @for (item of navItems; track item.route) {
+  <div class="sidebar-section">
 
-    <a
-  mat-list-item
-  routerLink="item.route"
-  routerLinkActive="active-link"
-  [routerLinkActiveOptions]="{ exact: false }"
->
-  <mat-icon>{{ item.icon }}</mat-icon>
-  <span>{{ item.label }}</span>
-</a>
-  }
+    @for (item of navItems; track item.route) {
 
-</mat-nav-list>
+      <a
+        class="nav-item"
+        [routerLink]="item.route"
+        routerLinkActive="active-link"
+        [routerLinkActiveOptions]="{ exact: false }"
+      >
+        <mat-icon>
+          {{ item.icon }}
+        </mat-icon>
+
+        <span>
+          {{ item.label }}
+        </span>
+      </a>
+
+    }
+
+  </div>
+
+</nav>

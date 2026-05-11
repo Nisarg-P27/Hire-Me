@@ -1,9 +1,10 @@
 @if (job$ | async; as job) {
+
   <app-job-details-view
     [job]="job"
-    [isApplied]="(appliedJobIds$ | async)?.has(job.id) ?? false"
+    [isApplied]="(isApplied$ | async) ?? false"
     [canApply]="canApply"
-    (apply)="onApply($event)"
-  >
+    (apply)="apply()">
   </app-job-details-view>
+
 }

@@ -1,84 +1,77 @@
 import { inject, Injectable } from '@angular/core';
-import { BehaviorSubject, map, Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Application } from '../models/application';
-import { User } from '../../auth/models/user';
-import { UserRole } from '../../auth/models/user-role';
-import { CandidateProfileService } from '../../profile/services/candidate-profile-service';
+import { CandidateApplicationResponse } from '../models/candidate-application-response';
 import { ApplicationStatus } from '../models/application-status';
+import { Page } from '../../../shared/models/page';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ApplicationService {
-  private readonly STORAGE_KEY = 'hireme_applications';
-  private readonly candidateProfileService = inject(CandidateProfileService);
+  private readonly http = inject(HttpClient);
+  private readonly baseUrl = 'http://localhost:8080/api';
 
-  private readonly applicationsSubject = new BehaviorSubject<Application[]>(this.loadApplicationsFromStorage() || []);
-  readonly applications$ = this.applicationsSubject.asObservable();
+  applyToJob(jobId: string): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/jobs/${jobId}/apply`, {});
+  }
 
-  apply(jobId: string, user: User | null): Observable<void> {
-    // console.log(jobId, user);
-    if (!user) {
-      throw new Error('User must be logged in to apply for a job.');
+  getCandidateApplications(params: {
+    page: number;
+    size: number;
+    applicationStatus?: string | null;
+    sort?: string;
+  }): Observable<Page<CandidateApplicationResponse>> {
+    let httpParams = new HttpParams().set('page', params.page).set('size', params.size);
+
+    if (params.applicationStatus) {
+      httpParams = httpParams.set('status', params.applicationStatus);
     }
-    if (user.role !== UserRole.Candidate) {
-      throw new Error('Only candidates can apply');
+
+    if (params.sort) {
+      httpParams = httpParams.set('sort', params.sort);
     }
-    const currentApplications = this.applicationsSubject.value;
-    // console.log(currentApplications);
-    const alreadyApplied = currentApplications.some(
-      (app) => app.jobId === jobId && app.candidateId === user.id,
+
+    return this.http.get<Page<CandidateApplicationResponse>>(
+      `${this.baseUrl}/candidate/applications`,
+      { params: httpParams },
     );
+  }
 
-    if (alreadyApplied) {
-      // console.log('User has already applied for this job', jobId);
-      return of(void 0);
-    } 
-    
-    const profile = this.candidateProfileService.getProfileSnapshot(user.id);
-    if (!profile) {
-      throw new Error('Candidate profile not found');
+  // Get applications for a specific job - job-applications
+  getApplicationsByJob(
+    jobId: string,
+    params: {
+      page: number;
+      size: number;
+      applicationStatus?: string | null;
+      sort?: string;
+    },
+  ): Observable<Page<Application>> {
+    let httpParams = new HttpParams().set('page', params.page).set('size', params.size);
+
+    if (params.applicationStatus) {
+      httpParams = httpParams.set('status', params.applicationStatus);
     }
-    const snapshot = structuredClone(profile);
-    console.log('Creating application with profile snapshot:', snapshot);
-    const newApplication: Application = {
-      id: crypto.randomUUID(),
-      jobId,
-      candidateId: user.id,
-      status: ApplicationStatus.Applied,
-      appliedAt: new Date().toISOString(),
-      candidateProfileSnapshot: snapshot,
-    };
-    // console.log('Adding new application:', newApplication);
-    this.applicationsSubject.next([...currentApplications, newApplication]);
-    this.saveApplicationsToStorage([...currentApplications, newApplication]);
-    // console.log('exiting onApply method of ApplicationService with new application added');
-    return of(void 0);
+
+    if (params.sort) {
+      httpParams = httpParams.set('sort', params.sort);
+    }
+
+    return this.http.get<Page<Application>>(
+      `${this.baseUrl}/recruiter/jobs/${jobId}/applications`,
+      { params: httpParams },
+    );
   }
-  updateApplicationStatus(applicationId: string, newStatus: ApplicationStatus): void {
-  const currentApplications = this.applicationsSubject.value;
-  const updatedApplications = currentApplications.map((app) => {
-  if (app.id !== applicationId)  return app; 
-  return { ...app, status: newStatus };
-  })
-  this.applicationsSubject.next(updatedApplications);
-  this.saveApplicationsToStorage(updatedApplications);
-  }
-  
-  private loadApplicationsFromStorage(): Application[] {
-    const storedData = localStorage.getItem(this.STORAGE_KEY);
-    return storedData ? JSON.parse(storedData) : [];
+  getApplicationById(applicationId: string): Observable<Application> {
+    return this.http.get<Application>(`${this.baseUrl}/recruiter/applications/${applicationId}`);
   }
 
-  private saveApplicationsToStorage(applications: Application[]): void {
-    localStorage.setItem(this.STORAGE_KEY, JSON.stringify(applications));
-  }
-
-  getApplicationsByJob(jobId: string): Application[] {
-    return this.applicationsSubject.value.filter((app) => app.jobId === jobId);
-  }
-
-  getApplicationsByCandidate(candidateId: string): Application[] {
-    return this.applicationsSubject.value.filter((app) => app.candidateId === candidateId);
+  updateApplicationStatus(applicationId: string, status: ApplicationStatus): Observable<void> {
+    console.log(`Updating application ${applicationId} to status ${status}`);
+    return this.http.patch<void>(`${this.baseUrl}/recruiter/applications/${applicationId}/status`, {
+      status,
+    });
   }
 }

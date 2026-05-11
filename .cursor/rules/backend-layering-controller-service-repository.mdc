@@ -1,0 +1,26 @@
+---
+description: Controller → Service → Repository; DTO-only boundaries
+globs: backend/hire-me/src/main/java/**/*.java
+alwaysApply: false
+---
+
+# Backend Layering: Controller → Service → Repository
+
+- Controllers orchestrate request/response only; no business logic.
+- Services contain business logic.
+- Repositories contain data access only.
+- Use DTOs at API boundaries; do not leak entities from persistence into requests/responses.
+
+```java
+// ✅ Controller: no business rules
+@PostMapping
+public ResponseEntity<SomethingResponse> create(@RequestBody SomethingRequest req) {
+  return ResponseEntity.ok(service.create(req)); // delegate
+}
+
+// ✅ Service: business logic
+public SomethingResponse create(SomethingRequest req) {
+  var entity = repo.save(...); // persistence details
+  return mapper.toDto(entity);  // DTO boundary
+}
+```

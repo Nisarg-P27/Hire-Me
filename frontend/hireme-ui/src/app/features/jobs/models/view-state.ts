@@ -1,3 +1,4 @@
+
 export type ViewState<T> =
   | { status: 'loading' }
   | { status: 'success'; data: T }

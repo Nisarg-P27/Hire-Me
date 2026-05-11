@@ -16,17 +16,17 @@ export interface Education {
   cgpa: string;
 }
 export interface ResumeMeta {
-  fileName: string;
-  fileSize: number;
-  fileType: string;
+  s3Key: string;
+  uploadedAt: string;
 }
 
 export interface CandidateProfile {
   candidateId: string;
   email: string;
+  name: string;
   phone: string;
 
-  resume: ResumeMeta | null;
+  resumeMeta: ResumeMeta | null;
 
   experiences: Experience[];
 

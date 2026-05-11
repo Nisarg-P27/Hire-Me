@@ -3,7 +3,6 @@ package com.hireme.controller;
 import com.hireme.dto.LoginRequest;
 import com.hireme.dto.LoginResponse;
 import com.hireme.dto.RegisterRequest;
-import com.hireme.dto.UserDTO;
 import com.hireme.service.AuthService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;

@@ -28,42 +28,62 @@
         </div>
       }
 
-      @case ('success') {
-        <div class="dashboard-grid">
-          @for (job of state.data; track job.id) {
-            <mat-card class="dashboard-card" appearance="outlined">
-              <mat-card-header>
-                <mat-card-title>
-                  {{ job.title }}
-                </mat-card-title>
+@case ('success') {
+  @if (query$ | async; as query) {
+  <mat-form-field appearance="outline">
+    <mat-label>Sort</mat-label>
+    <mat-select
+      [value]="query.sort ?? 'createdAt,desc'"
+      (selectionChange)="onSortChange($event.value)">
+      
+      <mat-option value="createdAt,desc">Newest</mat-option>
+      <mat-option value="createdAt,asc">Oldest</mat-option>
+      <mat-option value="title,asc">Title A–Z</mat-option>
+      <mat-option value="title,desc">Title Z–A</mat-option>
+    </mat-select>
+  </mat-form-field>
+}
+  <div class="dashboard-grid">
+    @for (job of state.data.content; track job.id) {
+      <mat-card class="dashboard-card" appearance="outlined">
+        <mat-card-header>
+          <mat-card-title>
+            {{ job.title }}
+          </mat-card-title>
 
-                <mat-card-subtitle> {{ job.company }} • {{ job.location }} </mat-card-subtitle>
-              </mat-card-header>
+          <mat-card-subtitle>
+            {{ job.company }} • {{ job.location }}
+          </mat-card-subtitle>
+        </mat-card-header>
 
-              <mat-card-content>
-                <div class="applications-count">Applications: {{ job.applicationCount }}</div>
-              </mat-card-content>
+        <mat-card-actions align="end">
+          <button mat-icon-button color="primary" (click)="openEditForm(job)">
+            <mat-icon>edit</mat-icon>
+          </button>
 
-                <mat-card-actions align="end">
-                  <button mat-icon-button color="primary" (click)="openEditForm(job)">
-                    <mat-icon>edit</mat-icon>
-                  </button>
+          <button mat-icon-button color="warn" (click)="deleteJob(job.id)">
+            <mat-icon>delete</mat-icon>
+          </button>
 
-                <button mat-icon-button color="warn" (click)="deleteJob(job.id)">
-                  <mat-icon>delete</mat-icon>
-                </button>
-                <button
-                  mat-stroked-button
-                  color="primary"
-                  [routerLink]="['/recruiter/jobs', job.id, 'applications']"
-                >
-                  View Applications
-                </button>
-              </mat-card-actions>
-            </mat-card>
-          }
-        </div>
-      }
+          <button
+            mat-stroked-button
+            color="primary"
+            [routerLink]="['/recruiter/jobs', job.id, 'applications']"
+          >
+            View Applications
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    }
+  </div>
+
+  <mat-paginator
+    [length]="state.data.totalElements"
+    [pageSize]="state.data.size"
+    [pageIndex]="state.data.page"
+    (page)="onPageChange($event)">
+  </mat-paginator>
+}
     }
   }
 </div>

@@ -9,23 +9,28 @@ import com.hireme.exception.auth.EmailAlreadyExistsException;
 import com.hireme.exception.auth.InvalidCredentialsException;
 import com.hireme.repository.UserRepository;
 import com.hireme.security.JwtService;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.Locale;
+import java.util.UUID;
 
 @Service
 public class AuthService {
   private final UserRepository userRepository;
   private final PasswordEncoder passwordEncoder;
   private final JwtService jwtService;
+  private final ProfileService profileService;
 
   public AuthService(UserRepository userRepository,
                      PasswordEncoder passwordEncoder,
-                     JwtService jwtService) {
+                     JwtService jwtService,
+                     ProfileService profileService) {
     this.userRepository = userRepository;
     this.passwordEncoder = passwordEncoder;
     this.jwtService = jwtService;
+    this.profileService = profileService;
   }
 
   public LoginResponse register(RegisterRequest request){
@@ -46,6 +51,8 @@ public class AuthService {
 
     String token = jwtService.generateToken(savedUser.getId().toString(),savedUser.getEmail(),savedUser.getRole());
 
+    profileService.createEmptyProfile(user.getId());
+
     return new LoginResponse(token, userdto);
   }
 
@@ -64,6 +71,12 @@ public class AuthService {
     return new LoginResponse(token, userdto);
   }
 
+  public UUID getCurrentUserId() {
+    Authentication authentication =
+      SecurityContextHolder.getContext().getAuthentication();
+
+    return UUID.fromString(authentication.getName());
+  }
   private UserDTO mapToDto(UserEntity user) {
     return new UserDTO(
       user.getId(),

@@ -2,6 +2,7 @@ package com.hireme.exception.core;
 
 import com.hireme.exception.auth.EmailAlreadyExistsException;
 import com.hireme.exception.auth.InvalidCredentialsException;
+import com.hireme.exception.jobs.JobNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -57,6 +58,17 @@ public class  GlobalExceptionHandler {
     );
   }
 
+  @ExceptionHandler(JobNotFoundException.class)
+  public ResponseEntity<ApiErrorResponse> handleJobValidation(
+    Exception ex,
+    HttpServletRequest request
+  ){
+    return buildResponse(
+      HttpStatus.INTERNAL_SERVER_ERROR,
+      "Job Not Found",
+      request
+    );
+  }
   private ResponseEntity<ApiErrorResponse> buildResponse(
     HttpStatus status,
     String message,

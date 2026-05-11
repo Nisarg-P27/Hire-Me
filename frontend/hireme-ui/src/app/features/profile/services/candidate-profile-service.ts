@@ -1,12 +1,16 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, map } from 'rxjs';
 import { CandidateProfile } from '../models/candidate_profile';
+import { HttpClient } from '@angular/common/http';
+import { UpdateCandidateProfileRequest } from '../models/update-profile-request';
 
 @Injectable({
   providedIn: 'root',
 })
 export class CandidateProfileService {
   private readonly STORAGE_KEY = 'hireme_candidate_profiles';
+  private readonly http = inject(HttpClient);
+  private readonly baseUrl = 'http://localhost:8080/api/';
 
   private readonly profilesSubject =
     new BehaviorSubject<Record<string, CandidateProfile>>(
@@ -15,16 +19,13 @@ export class CandidateProfileService {
 
   readonly profiles$ = this.profilesSubject.asObservable();
 
+  
+
   constructor() {}
 
-  getProfile(candidateId: string): Observable<CandidateProfile> {
-    console.log('Fetching profiles', this.profilesSubject.value);
-    return this.profiles$.pipe(
-      map((profiles) => {
-        const existing = profiles[candidateId];
-        return existing ?? this.createEmptyProfile(candidateId);
-      })
-    );
+  getProfile(): Observable<CandidateProfile> {
+
+    return this.http.get<CandidateProfile>(`${this.baseUrl}candidate/profile`);
   }
   getProfileSnapshot(candidateId: string): CandidateProfile {
     const profiles = this.profilesSubject.value;
@@ -32,47 +33,17 @@ export class CandidateProfileService {
     return profiles[candidateId] ?? null;
   }
 
-  updateProfile(profile: CandidateProfile): void {
-    const currentProfile = this.profilesSubject.value;
-
-    const updated: Record<string, CandidateProfile> = {
-      ...currentProfile,
-      [profile.candidateId]: profile,
-    };
-
-    this.persist(updated);
-    this.profilesSubject.next(updated);
+  updateProfile(request: FormData): Observable<void> {
+    return this.http.put<void>(`${this.baseUrl}candidate/profile`, request);
   }
 
   // ------------------------------
   // Private Helpers
   // ------------------------------
 
-  private createEmptyProfile(candidateId: string): CandidateProfile {
-    return {
-      candidateId,
-      email: '',
-      phone: '',
-
-      resume: null,
-
-      experiences: [],
-      educations: [],
-
-      skills: [],
-      hobbies: [],
-    };
-  }
-
   private loadFromSession(): Record<string, CandidateProfile> {
     const raw = sessionStorage.getItem(this.STORAGE_KEY);
     return raw ? JSON.parse(raw) : {};
   }
 
-  private persist(profiles: Record<string, CandidateProfile>): void {
-    sessionStorage.setItem(
-      this.STORAGE_KEY,
-      JSON.stringify(profiles)
-    );
-  }
 }

@@ -1,7 +1,5 @@
 @if (profileState$ | async; as state) {
-
   @switch (state.status) {
-
     @case ('loading') {
       <div class="loading">
         <mat-spinner diameter="40"></mat-spinner>
@@ -9,9 +7,7 @@
     }
 
     @case ('empty') {
-      <div class="empty-state">
-        Profile not found.
-      </div>
+      <div class="empty-state">Profile not found.</div>
     }
 
     @case ('error') {
@@ -21,29 +17,20 @@
     }
 
     @case ('success') {
-
       <div class="profile-container">
-
         @if (editMode()) {
-
           <app-candidate-profile-form
             [profile]="state.data.profile"
             [candidateId]="state.data.user.id"
             (save)="onSave($event)"
             (cancel)="onCancel()"
           />
-
         } @else {
-
           <!-- Header -->
           <div class="profile-header">
             <h2>My Profile</h2>
 
-            <button
-              mat-raised-button
-              color="primary"
-              (click)="enableEdit()"
-            >
+            <button mat-raised-button color="primary" (click)="enableEdit()">
               <mat-icon>edit</mat-icon>
               Edit
             </button>
@@ -70,11 +57,12 @@
             <mat-divider></mat-divider>
 
             <div class="section-content">
-              @if (state.data.profile.resume) {
-                <p><strong>File Name:</strong> {{ state.data.profile.resume.fileName }}</p>
-                <p><strong>File Type:</strong> {{ state.data.profile.resume.fileType }}</p>
-                <p><strong>File Size:</strong> {{ state.data.profile.resume.fileSize }} bytes</p>
-              } @else {
+              @if (state.data.profile.resumeMeta) {
+                                <button mat-raised-button color="primary" (click)="viewResume()">
+                  View Resume
+                </button>
+              }
+              @else {
                 <p>No resume uploaded.</p>
               }
             </div>
@@ -87,7 +75,6 @@
 
             <div class="section-content">
               @if (state.data.profile.experiences.length > 0) {
-
                 @for (exp of state.data.profile.experiences; track exp) {
                   <div class="entry">
                     <h4>{{ exp.jobTitle }} — {{ exp.company }}</h4>
@@ -95,7 +82,6 @@
                     <p>{{ exp.jobDescription }}</p>
                   </div>
                 }
-
               } @else {
                 <p>No experience added.</p>
               }
@@ -109,7 +95,6 @@
 
             <div class="section-content">
               @if (state.data.profile.educations.length > 0) {
-
                 @for (edu of state.data.profile.educations; track edu) {
                   <div class="entry">
                     <h4>{{ edu.degree }} — {{ edu.institution }}</h4>
@@ -118,7 +103,6 @@
                     <p>CGPA: {{ edu.cgpa }}</p>
                   </div>
                 }
-
               } @else {
                 <p>No education added.</p>
               }
@@ -132,13 +116,11 @@
 
             <div class="section-content">
               @if (state.data.profile.skills.length > 0) {
-
                 <mat-chip-set>
                   @for (skill of state.data.profile.skills; track skill) {
                     <mat-chip>{{ skill }}</mat-chip>
                   }
                 </mat-chip-set>
-
               } @else {
                 <p>No skills added.</p>
               }
@@ -152,25 +134,18 @@
 
             <div class="section-content">
               @if (state.data.profile.hobbies.length > 0) {
-
                 <mat-chip-set>
                   @for (hobby of state.data.profile.hobbies; track hobby) {
                     <mat-chip>{{ hobby }}</mat-chip>
                   }
                 </mat-chip-set>
-
               } @else {
                 <p>No hobbies added.</p>
               }
             </div>
           </mat-card>
-
         }
-
       </div>
-
     }
-
   }
-
 }

@@ -1,0 +1,12 @@
+---
+description: Reuse existing Application feature patterns
+globs: frontend/hireme-ui/src/**/*.ts
+alwaysApply: false
+---
+
+# Application Feature Patterns (Frontend)
+
+- Do not introduce new architectural patterns inside `features/applications`.
+- Keep existing layout: `pages/*` for orchestration, `components/*` for UI-only.
+- Reuse existing `services/*`, `models/*`, and response models already used by the Application feature.
+- Follow the same naming and file boundaries you see in the current Application feature code.

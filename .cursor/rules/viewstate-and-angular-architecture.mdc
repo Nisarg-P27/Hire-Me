@@ -1,0 +1,23 @@
+---
+description: Use ViewState<T>; standalone components only
+globs: frontend/hireme-ui/src/**/*.ts
+alwaysApply: false
+---
+
+# ViewState + Angular Architecture
+
+- Use `ViewState<T>` for backend-driven pages.
+- Do not bind raw API responses directly in components/pages.
+- Standalone components only.
+- Pages contain logic; components are UI-only.
+
+```typescript
+// ✅ Prefer ViewState for API-backed page data
+type ViewState<T> =
+  | { kind: 'loading' }
+  | { kind: 'error'; message: string }
+  | { kind: 'ready'; data: T };
+
+// Page coordinates ViewState + routing/search params
+// Component renders `ViewState` output (UI-only)
+```

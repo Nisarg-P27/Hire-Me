@@ -3,7 +3,7 @@ import { Job } from '../../models/job';
 import { ActivatedRoute, Router } from '@angular/router';
 import { JobService } from '../../services/job-service';
 import { JobDetailsView } from '../../components/job-details-view/job-details-view';
-import { combineLatest, map, Observable, switchMap } from 'rxjs';
+import { BehaviorSubject, map, Observable, switchMap } from 'rxjs';
 import { ApplicationService } from '../../../applications/services/application-service';
 import { AuthService } from '../../../auth/services/auth-service';
 import { CommonModule } from '@angular/common';
@@ -21,46 +21,72 @@ export class JobDetails {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly jobService = inject(JobService);
-  private readonly authService = inject(AuthService);
   private readonly applicationService = inject(ApplicationService);
+  private readonly authService = inject(AuthService);
   private readonly snackBar = inject(MatSnackBar);
-  canApply: boolean = true;
 
-  readonly job$ = this.route.paramMap.pipe(
-    switchMap((params) => {
-      const id = String(params.get('id'));
-      return this.jobService.getJobById(id);
-    }),
-  );
+  private readonly appliedState = new BehaviorSubject(false);
 
-  appliedJobIds$: Observable<Set<string>> = combineLatest([
-    this.applicationService.applications$,
-    this.authService.currentUser$,
-  ]).pipe(
-    map(
-      ([applications, user]) =>
-        new Set(applications.filter((app) => app.candidateId === user?.id).map((app) => app.jobId)),
-    ),
-  );
-  onApply(job: Job): void {
+  readonly job$: Observable<Job | undefined> =
+    this.route.paramMap.pipe(
+      map(params => params.get('id')!),
+      switchMap(id => this.jobService.getJobById(id))
+    );
+
+  readonly isApplied$ = this.appliedState.asObservable();
+
+  canApply = false;
+
+  constructor() {
+
     const user = this.authService.currentUser;
 
     if (!user) {
-      this.router.navigate(['auth/login']);
+      this.canApply = true;
       return;
     }
 
-    this.applicationService.apply(job.id, user).subscribe(() => {
-      console.log('Application submitted successfully for job in details:', job.title);
-      this.snackBar.open('Application submitted!', 'Close', { duration: 3000 });
-    });
-  }
-    ngOnInit() {
-      const user = this.authService.currentUser;
-      if (!user) {
-        this.canApply = true;
-      } else {
-        this.canApply = user?.role === UserRole.Candidate;
-      }
+    if (user.role === UserRole.Candidate) {
+      this.canApply = true;
     }
+
+  }
+
+  apply() {
+
+    const jobId = this.route.snapshot.paramMap.get('id')!;
+    const user = this.authService.currentUser;
+
+    if (this.appliedState.value) {
+      this.snackBar.open('Already applied', 'Close', { duration: 3000 });
+      return;
+    }
+
+    this.applicationService.applyToJob(jobId).subscribe({
+
+      next: () => {
+
+        this.appliedState.next(true);
+
+        this.snackBar.open(
+          'Application submitted successfully',
+          'Close',
+          { duration: 3000 }
+        );
+
+      },
+
+      error: () => {
+
+        this.snackBar.open(
+          'Failed to apply',
+          'Close',
+          { duration: 3000 }
+        );
+
+      }
+
+    });
+
+  }
 }

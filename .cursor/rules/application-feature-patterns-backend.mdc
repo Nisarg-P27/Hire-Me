@@ -1,0 +1,12 @@
+---
+description: Reuse existing backend Application patterns
+globs: backend/hire-me/src/main/java/**/*.java
+alwaysApply: false
+---
+
+# Application Feature Patterns (Backend)
+
+- Do not introduce new layering/conventions beyond the existing Controller → Service → Repository flow.
+- Keep DTOs as API contracts (request/response); do not expose entities.
+- Reuse existing mappers/specs/pagination utilities used by the Application feature.
+- Maintain consistency with the current Application-related structure and naming in the repo.

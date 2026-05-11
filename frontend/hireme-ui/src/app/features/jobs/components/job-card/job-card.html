@@ -1,35 +1,49 @@
 <mat-card class="job-card">
-  <mat-card-header>
-    <mat-card-title>
-      {{ job.title }}
-    </mat-card-title>
 
-    <mat-card-subtitle>
-      {{ job.company }}
-    </mat-card-subtitle>
-  </mat-card-header>
+  <div class="job-card__content">
 
-  <mat-card-content>
-    <div class="meta">
-      <mat-icon>location_on</mat-icon>
-      <span>{{ job.location }}</span>
+    <div class="job-card__header">
+      <div class="job-card__title-group">
+
+        <h3 class="job-card__title">
+          {{ job.title }}
+        </h3>
+
+        <p class="job-card__company">
+          {{ job.company }}
+        </p>
+
+      </div>
+    </div>
+
+    <div class="job-card__meta">
+
+      <div class="job-card__meta-item">
+        <mat-icon>location_on</mat-icon>
+        <span>{{ job.location }}</span>
+      </div>
+
     </div>
 
     @if (job.description) {
-      <p class="description">
+      <p class="job-card__description">
         {{ job.description }}
       </p>
     }
-  </mat-card-content>
 
-  <mat-card-actions align="end">
-    <button mat-stroked-button color="primary" [routerLink]="['/jobs', job.id]">
+  </div>
+
+  <div class="job-card__footer">
+
+    <button
+      mat-flat-button
+      color="primary"
+      [routerLink]="['/jobs', job.id]">
+
       View Details
+
     </button>
-    @if (canApply) {
-      <button mat-flat-button color="primary" [disabled]="isApplied" (click)="onApply()">
-        {{ isApplied ? 'Applied' : 'Apply' }}
-      </button>
-    }
-  </mat-card-actions>
+
+  </div>
+
 </mat-card>

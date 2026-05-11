@@ -1,36 +1,112 @@
-@if (viewState$ | async; as state) {
-  @switch (state.status) {
+<div class="jobs-page">
 
-    @case ('loading') {
-      <div class="loading">
-        <mat-spinner diameter="40"></mat-spinner>
-      </div>
+  <div class="jobs-toolbar">
+
+    <button
+      mat-stroked-button
+      type="button"
+      class="filter-button"
+      (click)="onOpenSearch()">
+
+      <mat-icon>tune</mat-icon>
+      Filters
+
+    </button>
+
+    @if (query$ | async; as query) {
+
+      <mat-form-field appearance="outline" class="sort-field">
+
+        <mat-label>Sort</mat-label>
+
+        <mat-select
+          [value]="query.sort ?? 'createdAt,desc'"
+          (selectionChange)="onSortChange($event.value)">
+
+          <mat-option value="createdAt,desc">Newest</mat-option>
+          <mat-option value="createdAt,asc">Oldest</mat-option>
+          <mat-option value="title,asc">Title (A–Z)</mat-option>
+          <mat-option value="title,desc">Title (Z–A)</mat-option>
+          <mat-option value="company,asc">Company (A–Z)</mat-option>
+          <mat-option value="company,desc">Company (Z–A)</mat-option>
+          <mat-option value="location,asc">Location (A–Z)</mat-option>
+          <mat-option value="location,desc">Location (Z–A)</mat-option>
+
+        </mat-select>
+
+      </mat-form-field>
+
     }
 
-    @case ('empty') {
-      <div class="empty-state">
-        No jobs found.
-      </div>
-    }
+  </div>
 
-    @case ('error') {
-      <div class="error-state">
-        {{ state.message }}
-      </div>
-    }
+  @if (isSearchOpen) {
 
-    @case ('success') {
-      <div class="job-grid">
-        @for (job of state.data; track job.id) {
-          <app-job-card
-            [job]="job"
-            [isApplied]="(appliedJobIds$ | async)?.has(job.id) ?? false"
-            [canApply]="canApply"
-            (apply)="onApply($event)">
-          </app-job-card>
-        }
-      </div>
+    <div class="search-panel-wrapper">
+
+      <app-job-search-panel
+        (apply)="onApplyFilters($event)"
+        (close)="onCloseSearch()">
+      </app-job-search-panel>
+
+    </div>
+
+  }
+
+  @if (viewState$ | async; as state) {
+
+    @switch (state.status) {
+
+      @case ('loading') {
+
+        <div class="state-container">
+          <mat-spinner diameter="40"></mat-spinner>
+        </div>
+
+      }
+
+      @case ('empty') {
+
+        <div class="state-container empty-state">
+          <h3>No jobs found</h3>
+          <p>Try adjusting your filters or search criteria.</p>
+        </div>
+
+      }
+
+      @case ('error') {
+
+        <div class="state-container error-state">
+          {{ state.message }}
+        </div>
+
+      }
+
+      @case ('success') {
+
+        <div class="job-grid">
+
+          @for (job of state.data.content; track job.id) {
+            <app-job-card [job]="job"></app-job-card>
+          }
+
+        </div>
+
+        <div class="paginator-wrapper">
+
+          <mat-paginator
+            [length]="state.data.totalElements"
+            [pageSize]="state.data.size"
+            [pageIndex]="state.data.page"
+            (page)="onPageChange($event)">
+          </mat-paginator>
+
+        </div>
+
+      }
+
     }
 
   }
-}
+
+</div>

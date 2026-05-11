@@ -1,81 +1,122 @@
-<div class="page-container">
-  @if (viewState$ | async; as state) {
-    @switch (state.status) {
-      @case ('loading') {
-        <div class="centered">
-          <mat-spinner diameter="40"></mat-spinner>
-        </div>
+@if (query$ | async; as query) {
+  <div class="controls">
+
+  <!-- Status Filter -->
+  <mat-form-field appearance="outline">
+    <mat-label>Status</mat-label>
+    <mat-select
+      [value]="currentStatus"
+      (selectionChange)="onStatusChange($event.value)">
+      
+      <mat-option [value]="null">All</mat-option>
+
+      @for (s of statuses; track s) {
+        <mat-option [value]="s">
+          {{ s }}
+        </mat-option>
       }
 
-      @case ('error') {
-        <div class="centered error">
-          {{ state.message }}
+    </mat-select>
+  </mat-form-field>
+
+  <!-- Sort -->
+  <mat-form-field appearance="outline">
+    <mat-label>Sort</mat-label>
+    <mat-select
+      [value]="currentSort"
+      (selectionChange)="onSortChange($event.value)">
+
+      <mat-option value="appliedAt,desc">Newest</mat-option>
+      <mat-option value="appliedAt,asc">Oldest</mat-option>
+
+    </mat-select>
+  </mat-form-field>
+
+</div>
+}
+
+@if (viewState$ | async; as state) {
+  @switch (state.status) {
+
+    @case ('loading') {
+      <div class="loading">
+        <mat-spinner diameter="40"></mat-spinner>
+      </div>
+    }
+
+    @case ('error') {
+      <div class="error-state">
+        {{ state.message }}
+      </div>
+    }
+
+    @case ('empty') {
+      <div class="empty-state">
+        No applications received yet.
+      </div>
+    }
+
+    @case ('success') {
+      @let data = state.data;
+      <div class="job-header">
+        <h2>{{ data.job.title }}</h2>
+        <div class="subtitle">
+          {{ data.job.company }} • {{ data.job.location }}
         </div>
-      }
+      </div>
 
-      @case ('success') {
-  <div class="job-header">
-    <h2>{{ state.data.job.title }}</h2>
-    <div class="subtitle">
-      {{ state.data.job.company }} • {{ state.data.job.location }}
-    </div>
-  </div>
+      <div class="applications-list">
 
-  @if (state.data.applications.length === 0) {
-    <div class="centered muted">
-      No applications received yet.
-    </div>
-  } @else {
+        
 
-    <div class="applications-list">
+        @for (application of data.page.content; track application.id) {
 
-      @for (application of state.data.applications; track application.id) {
+          <mat-card appearance="outlined" class="application-card">
 
-        <mat-card appearance="outlined" class="application-card">
+            <mat-card-content class="card-content">
 
-          <mat-card-content class="card-content">
+              <div class="candidate-summary">
+                <div class="primary">
+                  {{ application.candidateId }}
+                </div>
 
-            <div class="candidate-summary">
-
-              <div class="primary">
-                {{ application.candidateId }}
+                <div class="secondary">
+                  {{ application.candidateProfileSnapshot.email }}
+                </div>
               </div>
 
-              <div class="secondary">
-                {{ application.candidateProfileSnapshot.email }}
+              <div class="meta">
+                <span class="applied-date">
+                  {{ application.appliedAt | date:'mediumDate' }}
+                </span>
+
+                <mat-chip color="primary" selected>
+                  {{ application.status | titlecase }}
+                </mat-chip>
               </div>
 
-            </div>
+            </mat-card-content>
 
-            <div class="meta">
-              <span class="applied-date">
-                {{ application.appliedAt | date:'mediumDate' }}
-              </span>
+            <mat-card-actions align="end">
+              <button
+                mat-stroked-button
+                color="primary"
+                (click)="openApplication(application)">
+                View Application
+              </button>
+            </mat-card-actions>
 
-              <mat-chip color="primary" selected>
-                {{ application.status | titlecase }}
-              </mat-chip>
-            </div>
-
-          </mat-card-content>
-
-          <mat-card-actions align="end">
-            <button
-              mat-stroked-button
-              color="primary"
-              (click)="openApplication(application)">
-              View Application
-            </button>
-          </mat-card-actions>
-
-        </mat-card>
-
-      }
-
-    </div>
+          </mat-card>
+          
+        }
+        <mat-paginator
+  [length]="data.page.totalElements"
+  [pageSize]="data.page.size"
+  [pageIndex]="data.page.page"
+  (page)="onPageChange($event)">
+</mat-paginator>
+      </div>
+    }
 
   }
 }
-    }
-  }
-</div>

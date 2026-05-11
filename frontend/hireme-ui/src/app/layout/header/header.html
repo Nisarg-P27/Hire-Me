@@ -1,27 +1,43 @@
-<mat-toolbar color="primary" class="header">
-  <button mat-icon-button (click)="toggleMenu()">
-    <mat-icon>menu</mat-icon>
-  </button>
+<header class="header">
 
-  <span class="logo">HireMe</span>
+  <div class="header-left">
 
-  <span class="spacer"></span>
+    <button
+      mat-icon-button
+      class="menu-button"
+      (click)="toggleMenu()"
+    >
+      <mat-icon>menu</mat-icon>
+    </button>
 
+    <div class="brand">
+      HireMe
+    </div>
 
-  <button mat-icon-button>
-    <mat-icon>notifications</mat-icon>
-  </button>
+  </div>
 
-@if (currentUser$ | async; as user) {
-  <button
-    mat-icon-button
-    routerLink="/profile"
-  >
-    <mat-icon>account_circle</mat-icon>
-  </button>
-}
-  <button mat-icon-button
-  (click)="handleLogout()">
-    <mat-icon>logout</mat-icon>
-  </button>
-</mat-toolbar>
+  <div class="header-right">
+
+    <button mat-icon-button>
+      <mat-icon>notifications</mat-icon>
+    </button>
+
+    @if (currentUser$ | async; as user) {
+      <button
+        mat-icon-button
+        routerLink="/profile"
+      >
+        <mat-icon>account_circle</mat-icon>
+      </button>
+    }
+
+    <button
+      mat-icon-button
+      (click)="handleLogout()"
+    >
+      <mat-icon>logout</mat-icon>
+    </button>
+
+  </div>
+
+</header>

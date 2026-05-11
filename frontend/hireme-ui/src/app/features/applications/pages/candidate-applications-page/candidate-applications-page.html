@@ -1,0 +1,79 @@
+<div class="page-container">
+  <!-- 🔹 CONTROLS (ALWAYS VISIBLE) -->
+  @if (query$ | async; as query) {
+    <div class="toolbar">
+      <!-- STATUS FILTER -->
+      <mat-form-field appearance="outline">
+        <mat-label>Status</mat-label>
+        <mat-select [value]="currentStatus" (selectionChange)="onStatusChange($event.value)">
+          <mat-option [value]="null">All</mat-option>
+          @for (s of statuses; track s) {
+            <mat-option [value]="s">
+              {{ s }}
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <!-- SORT -->
+      <mat-form-field appearance="outline">
+        <mat-label>Sort</mat-label>
+        <mat-select [value]="currentSort" (selectionChange)="onSortChange($event.value)">
+          <mat-option value="appliedAt,desc">Newest</mat-option>
+          <mat-option value="appliedAt,asc">Oldest</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+  }
+
+  <!-- 🔹 DATA STATES -->
+  @if (viewState$ | async; as state) {
+    @switch (state.status) {
+      @case ('loading') {
+        <div class="loading">
+          <mat-spinner diameter="40"></mat-spinner>
+        </div>
+      }
+
+      @case ('empty') {
+        <div class="empty-state">No applications found.</div>
+      }
+
+      @case ('error') {
+        <div class="error-state">
+          {{ state.message }}
+        </div>
+      }
+
+      @case ('success') {
+        <div class="application-list">
+          @for (app of state.data.content; track app.id) {
+            <mat-card class="application-card">
+              <h3 class="job-title">
+                {{ app.jobTitle }}
+              </h3>
+
+              <div class="company-location">{{ app.company }} • {{ app.location }}</div>
+
+              <div class="application-meta">
+                <span class="applied-date"> Applied {{ app.appliedAt | date }} </span>
+
+                <span class="status-chip" [ngClass]="'status-' + app.status.toLowerCase()">
+                  {{ app.status }}
+                </span>
+              </div>
+            </mat-card>
+          }
+        </div>
+
+        <mat-paginator
+          [length]="state.data.totalElements"
+          [pageSize]="state.data.size"
+          [pageIndex]="state.data.page"
+          (page)="onPageChange($event)"
+        >
+        </mat-paginator>
+      }
+    }
+  }
+</div>

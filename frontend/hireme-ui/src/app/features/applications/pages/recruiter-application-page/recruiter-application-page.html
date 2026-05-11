@@ -1,0 +1,119 @@
+<div class="page-container">
+  @if (viewState$ | async; as state) {
+    @switch (state.status) {
+      @case ('loading') {
+        <div class="state">Loading application...</div>
+      }
+
+      @case ('error') {
+        <div class="state error">
+          {{ state.message }}
+        </div>
+      }
+
+      @case ('success') {
+        <div class="application-card">
+          <!-- Header -->
+          <div class="card-header">
+            <div>
+              <div class="subtitle">Applied {{ state.data.appliedAt | date: 'mediumDate' }}</div>
+
+              <div class="status-section">
+                <mat-form-field appearance="outline" class="status-field">
+                  <mat-label>Status</mat-label>
+                  <mat-select
+                    [value]="state.data.status"
+                    (selectionChange)="onStatusChange(state.data, $event.value)"
+                  >
+                    @for (status of statuses; track status) {
+                      <mat-option [value]="status">
+                        {{ status }}
+                      </mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+              </div>
+            </div>
+          </div>
+
+          <mat-divider></mat-divider>
+
+          <!-- Content -->
+          <div class="card-content">
+            <section class="section">
+              <h3>Contact</h3>
+              <div class="info-row">
+                <span class="label">Phone</span>
+                <span>{{ state.data.candidateProfileSnapshot.phone }}</span>
+              </div>
+            </section>
+
+            <section class="section">
+              <h3>Resume</h3>
+
+              @if (state.data.candidateProfileSnapshot.resumeMeta) {
+                <button
+                  mat-raised-button
+                  color="primary"
+                  (click)="viewResume(state.data.candidateId)"
+                >
+                  <mat-icon>description</mat-icon>
+                  View Resume
+                </button>
+              } @else {
+                <div class="info-row">
+                  <span class="label">Resume</span>
+                  <span>Not provided</span>
+                </div>
+              }
+            </section>
+
+            <section class="section">
+              <h3>Skills</h3>
+              <mat-chip-set>
+                @for (skill of state.data.candidateProfileSnapshot.skills; track skill) {
+                  <mat-chip>{{ skill }}</mat-chip>
+                }
+              </mat-chip-set>
+            </section>
+
+            <section class="section">
+              <h3>Experience</h3>
+              <mat-list>
+                @for (exp of state.data.candidateProfileSnapshot.experiences; track exp.company) {
+                  <mat-list-item>
+                    <div class="list-item-content">
+                      <div class="primary">{{ exp.jobTitle }} — {{ exp.company }}</div>
+                      <div class="secondary">
+                        {{ exp.startDate }} - {{ exp.endDate || 'Present' }}
+                      </div>
+                    </div>
+                  </mat-list-item>
+                }
+              </mat-list>
+            </section>
+
+            <section class="section">
+              <h3>Education</h3>
+              <mat-list>
+                @for (
+                  edu of state.data.candidateProfileSnapshot.educations;
+                  track edu.institution
+                ) {
+                  <mat-list-item>
+                    <div class="list-item-content">
+                      <div class="primary">{{ edu.degree }} — {{ edu.institution }}</div>
+                      <div class="secondary">
+                        {{ edu.startDate }} - {{ edu.endDate || 'Present' }}
+                      </div>
+                    </div>
+                  </mat-list-item>
+                }
+              </mat-list>
+            </section>
+          </div>
+        </div>
+      }
+    }
+  }
+</div>

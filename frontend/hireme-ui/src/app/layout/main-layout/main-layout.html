@@ -1,25 +1,22 @@
 <mat-sidenav-container class="layout-container">
 
-  <!-- Sidebar -->
   <mat-sidenav
+    class="sidebar-container"
     mode="side"
     [opened]="isSidebarOpen"
-    class="sidebar">
-
-    <app-sidebar></app-sidebar>
-
+  >
+    <app-sidebar />
   </mat-sidenav>
 
-  <!-- Main Content -->
-  <mat-sidenav-content>
+  <mat-sidenav-content class="layout-content">
 
-    <app-header (menuToggle)="toggleSidebar()"></app-header>
+    <app-header
+      (menuToggle)="toggleSidebar()"
+    />
 
     <main class="content">
-      <router-outlet></router-outlet>
+      <router-outlet />
     </main>
-
-    <app-footer></app-footer>
 
   </mat-sidenav-content>
 

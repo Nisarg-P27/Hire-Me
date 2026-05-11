@@ -1,0 +1,98 @@
+:host {
+  display: block;
+  padding: 24px;
+}
+
+.page-container {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 220px;
+}
+
+.empty-state,
+.error-state {
+  text-align: center;
+  padding: 48px 16px;
+  font-size: 16px;
+  color: rgba(0,0,0,0.6);
+}
+
+.error-state {
+  color: #b00020;
+}
+
+.application-card {
+  padding: 20px 24px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  transition: box-shadow 200ms ease, transform 200ms ease;
+}
+
+.application-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+}
+
+.job-title {
+  margin: 0 0 6px 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.company-location {
+  font-size: 14px;
+  color: rgba(0,0,0,0.7);
+}
+
+.application-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 14px;
+}
+
+.applied-date {
+  font-size: 13px;
+  color: rgba(0,0,0,0.6);
+}
+
+.status-chip {
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  text-transform: capitalize;
+}
+
+/* Status Colors */
+
+.status-applied {
+  background: #e3f2fd;
+  color: #1565c0;
+}
+
+.status-reviewing {
+  background: #fff3e0;
+  color: #ef6c00;
+}
+
+.status-rejected {
+  background: #fdecea;
+  color: #c62828;
+}
+
+.status-shortlisted {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+
+.status-hired {
+  background: #e0f7fa;
+  color: #006064;
+}

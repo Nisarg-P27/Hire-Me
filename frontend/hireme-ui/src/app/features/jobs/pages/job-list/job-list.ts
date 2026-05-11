@@ -1,91 +1,141 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormGroup, FormControl } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { catchError, combineLatest, map, Observable, of, startWith } from 'rxjs';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { ActivatedRoute, Router } from '@angular/router';
+import { switchMap, catchError, of, map, startWith, shareReplay } from 'rxjs';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
 
 import { JobCard } from '../../components/job-card/job-card';
+import { JobSearchPanel } from '../../components/job-search-panel/job-search-panel';
 import { JobService } from '../../services/job-service';
 import { ViewState } from '../../models/view-state';
 import { Job } from '../../models/job';
+import { Page } from '../../../../shared/models/page';
+import { JobQueryParams } from '../../models/job-query-params';
 import { JobFilters } from '../../models/job-filters';
-import { AuthService } from '../../../auth/services/auth-service';
-import { ApplicationService } from '../../../applications/services/application-service';
-import { Router } from '@angular/router';
-import { MatSnackBar } from '@angular/material/snack-bar';
-import { UserRole } from '../../../auth/models/user-role';
 
 @Component({
   selector: 'app-job-list',
   standalone: true,
   imports: [
     CommonModule,
-    ReactiveFormsModule,
-    MatFormFieldModule,
-    MatInputModule,
     MatProgressSpinnerModule,
+    MatPaginatorModule,
+    MatButtonModule,
+    MatIconModule,
+    MatFormFieldModule,
+    MatSelectModule,
     JobCard,
+    JobSearchPanel,
   ],
   templateUrl: './job-list.html',
   styleUrls: ['./job-list.scss'],
 })
 export class JobList {
-  private readonly authService = inject(AuthService);
+
   private readonly jobService = inject(JobService);
-  private readonly applicationService = inject(ApplicationService);
+  private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly snackBar = inject(MatSnackBar);
-  canApply: boolean = true;
 
-  viewState$ = this.jobService.getJobs().pipe(
-    map((jobs: Job[]) => {
-      if (!jobs || jobs.length === 0) {
-        return { status: 'empty' } as ViewState<Job[]>;
-      }
+  isSearchOpen = false; // UI-only state (source of truth remains router query params)
 
-      return { status: 'success', data: jobs } as ViewState<Job[]>;
+  readonly query$ = this.route.queryParams.pipe(
+    map(params => {
+      const page = toInt(params['page'], 0);
+      const size = toInt(params['size'], 10);
+
+      const sort = (params['sort'] as string | undefined) ?? undefined;
+      const title = (params['title'] as string | undefined) ?? undefined;
+      const location = (params['location'] as string | undefined) ?? undefined;
+      const company = (params['company'] as string | undefined) ?? undefined;
+
+      const queryparams : JobQueryParams = {
+        page,
+        size,
+        sort,
+        title,
+        location,
+        company,
+      };
+      return queryparams;
     }),
-    startWith({ status: 'loading' } as ViewState<Job[]>),
-    catchError(() => of({ status: 'error', message: 'Failed to load jobs' } as ViewState<Job[]>)),
+    shareReplay({ bufferSize: 1, refCount: true })
   );
 
-  appliedJobIds$: Observable<Set<string>> = combineLatest([
-    this.applicationService.applications$,
-    this.authService.currentUser$,
-  ]).pipe(
-    map(
-      ([applications, user]) =>
-        new Set(applications.filter((app) => app.candidateId === user?.id).map((app) => app.jobId)),
-    ),
+  readonly viewState$ = this.query$.pipe(
+    switchMap(query => {
+      return this.jobService.getJobs(query).pipe(
+        map(res =>
+          res.content.length
+            ? ({
+                status: 'success' as const,
+                data: res
+              })
+            : ({
+                status: 'empty' as const
+              })
+        ),
+        catchError(() =>
+          of({
+            status: 'error',
+            message: 'Failed to load jobs'
+          } as ViewState<Page<Job>>)
+        ),
+        startWith({
+          status: 'loading'
+        } as ViewState<Page<Job>>)
+      );
+    })
   );
 
-  onApply(job: Job): void {
-    console.log('in onApply method of JobList component with job:', job.title);
-    const user = this.authService.currentUser;
-
-    if (!user) {
-      console.warn('User not authenticated. Redirecting to login.');
-      this.router.navigate(['auth/login']);
-      return;
-    }
-
-    this.applicationService.apply(job.id, user).subscribe(() => {
-      console.log('Application submitted successfully for job:', job.title);
-      this.snackBar.open('Application submitted!', 'Close', { duration: 3000 });
+  onPageChange(event: PageEvent): void {
+    this.router.navigate([], {
+      queryParams: {
+        page: event.pageIndex,
+        size: event.pageSize
+      },
+      queryParamsHandling: 'merge',
     });
   }
 
-  applyFilters(_: JobFilters) {}
-  openSearchPanel() {}
-  clearAppliedFilters() {}
-  ngOnInit() {
-    const user = this.authService.currentUser;
-    if (!user) {
-      this.canApply = true;
-    } else {
-      this.canApply = user?.role === UserRole.Candidate;
-    }
+  onSortChange(sort: string): void {
+    this.router.navigate([], {
+      queryParams: {
+        sort: sort || null,
+        page: 0 // reset page when sort changes
+      },
+      queryParamsHandling: 'merge',
+    });
   }
+
+  onOpenSearch(): void {
+    this.isSearchOpen = true;
+  }
+
+  onCloseSearch(): void {
+    this.isSearchOpen = false;
+  }
+
+  onApplyFilters(filters: JobFilters): void {
+    this.router.navigate([], {
+      queryParams: {
+        title: filters.title?.trim() || null,
+        location: filters.location?.trim() || null,
+        company: filters.company?.trim() || null,
+        page: 0,
+      },
+      queryParamsHandling: 'merge',
+    });
+    this.isSearchOpen = false;
+  }
+
+}
+
+function toInt(value: unknown, fallback: number): number {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : fallback;
 }

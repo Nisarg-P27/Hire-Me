@@ -13,14 +13,12 @@ import { MatIconModule } from '@angular/material/icon';
   styleUrls: ['./job-details-view.scss'],
 })
 export class JobDetailsView {
-  @Input({ required: true })
-  job!: Job;
+  @Input({ required: true }) job!: Job;
   @Input() isApplied: boolean = false;
   @Input() canApply: boolean = false; 
-  @Output() apply = new EventEmitter<Job>();
+  @Output() apply = new EventEmitter<void>();
 
   onApply() {
-    console.log('Applying to job from details view:', this.job.title);
-    this.apply.emit(this.job);
+    this.apply.emit();
   }
 }

@@ -7,6 +7,8 @@ import { CandidateProfilePage } from './features/profile/pages/candidate-profile
 import { AuthGuard } from './features/auth/guards/auth-guard';
 import { RoleGuard } from './features/auth/guards/role-guard';
 import { UserRole } from './features/auth/models/user-role';
+import { CandidateApplicationsPage } from './features/applications/pages/candidate-applications-page/candidate-applications-page';
+import { RecruiterApplicationPage } from './features/applications/pages/recruiter-application-page/recruiter-application-page';
 
 export const routes: Routes = [
   {
@@ -38,14 +40,23 @@ export const routes: Routes = [
       {
         path: 'recruiter/jobs/:id/applications',
         canActivate: [AuthGuard, RoleGuard(UserRole.Recruiter)],
-        component: JobApplications
+        component: JobApplications,
+      },
+      {
+        path: 'recruiter/applications/:id',
+        canActivate: [AuthGuard, RoleGuard(UserRole.Recruiter)],
+        component: RecruiterApplicationPage,
       },
       {
         path: 'profile',
-        canActivate: [AuthGuard,RoleGuard(UserRole.Candidate)],
-        component: CandidateProfilePage
-      } 
-      
+        canActivate: [AuthGuard, RoleGuard(UserRole.Candidate)],
+        component: CandidateProfilePage,
+      },
+      {
+        path: 'candidate/applications',
+        canActivate: [AuthGuard, RoleGuard(UserRole.Candidate)],
+        component: CandidateApplicationsPage,
+      },
     ],
   },
 

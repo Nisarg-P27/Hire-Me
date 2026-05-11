@@ -14,13 +14,5 @@ import { RouterModule } from '@angular/router';
   styleUrls: ['./job-card.scss'],
 })
 export class JobCard {
-  @Input() job!: Job;
-  @Input() isApplied: boolean = false;
-  @Input() canApply: boolean = false;
-  @Output() apply = new EventEmitter<Job>();
-
-  onApply() {
-    console.log('Applying to job:', this.job.title);
-    this.apply.emit(this.job);
-  }
+  @Input({ required: true }) job!: Job;
 }

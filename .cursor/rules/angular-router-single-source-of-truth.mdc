@@ -1,0 +1,27 @@
+---
+description: Router query params are the single source of truth
+globs: frontend/hireme-ui/src/**/*.ts
+alwaysApply: false
+---
+
+# Router Query Params = Single Source of Truth
+
+- Derive `page`, `filters`, and `sorting` state from Angular router `queryParams`.
+- When the user changes filters/sorting/page, update the URL via `router.navigate(...queryParams...)` (so refresh/back/forward works).
+- Do not keep duplicate local state that can drift from the URL.
+- If you need internal UI-only state, keep it clearly separate from `page/filters/sorting`.
+
+```typescript
+// ✅ URL is the source of truth
+this.route.queryParams.subscribe((params) => {
+  const page = Number(params['page'] ?? 1);
+  // derive filters/sort from params
+});
+
+// ✅ update URL, not local duplicate state
+this.router.navigate([], {
+  relativeTo: this.route,
+  queryParams: { page: nextPage, sort: nextSort },
+  queryParamsHandling: 'merge',
+});
+```
